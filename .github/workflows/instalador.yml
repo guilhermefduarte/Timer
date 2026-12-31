@@ -41,6 +41,15 @@ jobs:
           $f = "$env:APPDATA\pt.timer.estudo\dados.json"
           if ((Test-Path $f) -and (Get-Content $f -Raw | ConvertFrom-Json).subjects.Count) { throw 'Não começou vazio' }
           'Começou vazio'
+          # cor do ícone que a janela mostra na barra de tarefas e do ícone do ficheiro
+          Add-Type -AssemblyName System.Drawing
+          Add-Type 'using System; using System.Runtime.InteropServices; public class W { [DllImport("user32.dll")] public static extern IntPtr SendMessageW(IntPtr h, uint m, IntPtr w, IntPtr l); }'
+          function Cor($icon) { $b = $icon.ToBitmap(); $c = $b.GetPixel([int]($b.Width * .2), [int]($b.Height * .25)); "$($b.Width)px fundo $($c.R),$($c.G),$($c.B)" }
+          foreach ($t in 0, 1, 2) {
+            $h = [W]::SendMessageW($a.MainWindowHandle, 0x7F, [IntPtr]$t, [IntPtr]::Zero)
+            if ($h -ne [IntPtr]::Zero) { "Icone janela $t : $(Cor ([System.Drawing.Icon]::FromHandle($h)))" } else { "Icone janela $t : nenhum" }
+          }
+          "Icone ficheiro: $(Cor ([System.Drawing.Icon]::ExtractAssociatedIcon((Join-Path $dir 'timer.exe'))))"
           Stop-Process $a; Start-Sleep 3
           Start-Process (Join-Path $dir 'uninstall.exe') '/S' -Wait
           Start-Sleep 8
