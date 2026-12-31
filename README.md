@@ -21,7 +21,7 @@ Temporizador de estudo para Windows, ao estilo Pomodoro, com horas por disciplin
 
 ## Instalar
 
-1. Descarrega o `Timer-Windows.zip` da [última versão](../../releases/latest).
+1. Descarrega o [Timer-Windows.zip](https://site-de-apresentacao-five.vercel.app/Timer-Windows.zip).
 2. Extrai a pasta e abre o `Timer.exe`.
 
 O programa não está assinado, por isso o Windows pode avisar que não o conhece: escolhe "Mais informações" e depois "Executar mesmo assim". Precisa do WebView2, que já vem com o Windows 11.
