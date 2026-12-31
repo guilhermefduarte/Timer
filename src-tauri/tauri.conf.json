@@ -1,0 +1,27 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Timer",
+  "version": "1.0.0",
+  "identifier": "pt.estante.estudo",
+  "build": { "frontendDist": "../ui" },
+  "app": {
+    "withGlobalTauri": true,
+    "security": { "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'; img-src 'self' data:" },
+    "windows": [
+      { "label": "main", "title": "Timer", "url": "index.html", "width": 1180, "height": 780, "minWidth": 720, "minHeight": 560, "visible": false, "center": true, "dragDropEnabled": false,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --disable-background-timer-throttling --disable-renderer-backgrounding" },
+      { "label": "mini", "title": "Timer mini", "url": "mini.html", "width": 270, "height": 92, "visible": false, "resizable": false, "decorations": false, "alwaysOnTop": true, "skipTaskbar": true, "maximizable": false, "shadow": true,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required --disable-background-timer-throttling --disable-renderer-backgrounding" }
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
+    "shortDescription": "Temporizador de estudo",
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": { "installMode": "currentUser", "languages": ["Portuguese"], "installerIcon": "icons/icon.ico" }
+    }
+  }
+}

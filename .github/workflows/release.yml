@@ -1,0 +1,33 @@
+name: Versão para Windows
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node test.js
+      - name: Compilar
+        working-directory: src-tauri
+        run: cargo build --release --locked --features tauri/custom-protocol
+      - name: Ver se abre
+        shell: pwsh
+        run: |
+          $p = Start-Process src-tauri/target/release/timer.exe -PassThru
+          Start-Sleep 12
+          $p.Refresh()
+          if ($p.HasExited) { throw "O programa fechou com o código $($p.ExitCode)" }
+          "Aberto, janela: '$($p.MainWindowTitle)'"
+          Stop-Process $p
+      - name: Publicar
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory Timer | Out-Null
+          Copy-Item src-tauri/target/release/timer.exe Timer/Timer.exe
+          Compress-Archive Timer Timer-Windows.zip
+          gh release create $env:GITHUB_REF_NAME Timer-Windows.zip --title "Timer $env:GITHUB_REF_NAME" --notes "Descarrega o Timer-Windows.zip, extrai a pasta e abre o Timer.exe."
