@@ -10,8 +10,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 10
     env:
-      URL: https://site-de-apresentacao-five.vercel.app/Timer-Setup-1.0.2.exe
-      SHA256: 7fe4481b418af2b95f06b7394cf1e1821bb600887a552c9701481e4aa5dc493d
+      URL: https://site-de-apresentacao-five.vercel.app/Timer-Setup-1.1.0.exe
+      SHA256: 4de6097a3730405b333e6b1bc4306143f4d1b8c9c6519007c5ee1553cd755f8e
     steps:
       - name: Descarregar
         shell: pwsh

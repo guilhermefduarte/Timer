@@ -59,4 +59,13 @@ const st={subjects:[{id:'a',name:'A'},{id:'b',name:'B',week:3}],sessions:[],exam
 A.equal(L.suggest(st,'2026-12-30').s,'a');st.exams=[];A.equal(L.suggest(st,'2026-12-30').s,'b');
 A.deepEqual(L.free(L.agenda(st,'2026-12-30'),600),{a:660,b:1320});A.equal(L.free([],1310),null);
 A.equal(L.facts(st,'2026-12-30').ratio,0);
+// plano de estudo
+const wd=[1,2,3,4,5],pl={id:'p',from:'2026-12-28',to:'2027-01-08',days:wd,rev:true};
+A.equal(L.studyDays('2026-12-28','2027-01-08',wd).length,10);A.deepEqual(L.studyDays('2027-01-02','2027-01-03',wd),[]);
+A.deepEqual(L.spread(5,['a','b']),['a','a','a','b','b']);A.deepEqual(L.spread(2,['a','b','c','d']),['a','c']);A.deepEqual(L.spread(0,[]),[]);
+A.deepEqual(L.reviews('2027-01-01',pl),['2027-01-04','2027-01-08']);A.deepEqual(L.reviews('2027-01-08',pl),[]);
+A.deepEqual(L.lines('- Um\r\n\n • Dois \n3. Três'),['Um','Dois','3. Três']);
+const tk=[{id:'1',plan:'p',due:'2026-12-28',done:'2026-12-28'},{id:'2',plan:'p',due:'2026-12-29'},{id:'3',plan:'p',due:'2026-12-30'},{id:'4',due:'2026-12-01'},{id:'5',plan:'p',rev:1,due:'2026-12-29'}],rs=L.respread(tk,pl,'2027-01-07');
+A.deepEqual(rs.map(t=>t.due),['2026-12-28','2027-01-07','2027-01-08','2026-12-01','2027-01-07']);A.equal(tk[1].due,'2026-12-29');A.equal(L.respread(tk,pl,'2027-01-09'),null);
+A.deepEqual(L.progress({tasks:tk},pl,'2026-12-30'),{n:3,done:1,late:2});
 console.log('ok');

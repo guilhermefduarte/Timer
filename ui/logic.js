@@ -149,6 +149,30 @@ const L = (() => {
     return best;
   }
 
+  /* ---------- plano de estudo ---------- */
+  // Dias de estudo entre duas datas, só nos dias da semana escolhidos.
+  function studyDays(from, to, days) { const o = []; for (let k = from, i = 0; k <= to && i < 1100; k = add(k, 1), i++) if (days.includes(dow(k))) o.push(k); return o; }
+  // Divide n tópicos pelos dias, por ordem e o mais igual possível.
+  const spread = (n, ds) => Array.from({ length: n }, (_, i) => ds[Math.floor(i * ds.length / n)]);
+  // Revisões 1, 7 e 30 dias depois, no dia de estudo seguinte e nunca depois do fim do plano.
+  function reviews(k, p) {
+    const o = [];
+    for (const n of [1, 7, 30]) { const d = studyDays(add(k, n), p.to, p.days)[0]; if (d && !o.includes(d)) o.push(d); }
+    return o;
+  }
+  const lines = t => t.split(/\r?\n/).map(x => x.replace(/^\s*[-–•*·]+\s+/, '').trim().slice(0, 200)).filter(Boolean).slice(0, 500);
+  // Volta a dividir o que falta fazer. Devolve null se já não houver dias.
+  function respread(tasks, p, today) {
+    const left = tasks.filter(t => t.plan === p.id && !t.rev && !t.done), ds = studyDays(p.from > today ? p.from : today, p.to, p.days);
+    if (left.length && !ds.length) return null;
+    const due = spread(left.length, ds), at = new Map(left.map((t, i) => [t.id, due[i]]));
+    return tasks.map(t => at.has(t.id) ? { ...t, due: at.get(t.id) } : t.plan === p.id && t.rev && !t.done && t.due < today ? { ...t, due: today } : t);
+  }
+  function progress(st, p, today) {
+    const all = st.tasks.filter(t => t.plan === p.id), main = all.filter(t => !t.rev);
+    return { n: main.length, done: main.filter(t => t.done).length, late: all.filter(t => !t.done && t.due < today).length };
+  }
+
   const BADGES = [
     ['p1', 'Primeira sessão', 'Acaba a primeira sessão', x => x.count >= 1, x => [x.count, 1]],
     ['h10', '10 horas', 'Estuda 10 horas no total', x => x.h >= 10, x => [x.h, 10]],
@@ -162,6 +186,7 @@ const L = (() => {
     ['var', 'Três disciplinas', 'Estuda 3 disciplinas num só dia', x => x.variety >= 3, x => [x.variety, 3]],
     ['one', 'Especialista', '25 horas numa só disciplina', x => x.top >= 25, x => [x.top, 25]],
     ['tk', 'Lista limpa', 'Conclui 20 tarefas', x => x.tasks >= 20, x => [x.tasks, 20]],
+    ['pl', 'Plano cumprido', 'Conclui todos os tópicos de um plano', x => x.plan >= 1, x => [x.plan, 1]],
   ].map(([id, name, how, ok, prog]) => ({ id, name, how, ok, prog }));
   function facts(st, today) {
     const d = perDay(st.sessions), v = {}, sj = {};
@@ -170,8 +195,9 @@ const L = (() => {
       count: st.sessions.length, h: st.sessions.reduce((t, s) => t + s.ms, 0) / H, best: streak(st.sessions, st.goals, today).best,
       ratio: Math.max(0, ...Object.entries(d).map(([k, ms]) => ms / (goalOn(st.goals, k).min * MIN))), variety: Math.max(0, ...Object.values(v).map(x => x.size)),
       top: Math.max(0, ...Object.values(sj)) / H, tasks: st.tasks.filter(t => t.done).length,
+      plan: Math.max(0, ...(st.plans || []).map(p => { const g = progress(st, p, today); return g.n ? g.done / g.n : 0; })),
     };
   }
-  return { MIN, H, pad, key, day, add, diff, dow, monday, hm, mins, norm, split, perDay, sum, bySubject, goalOn, streak, parseIcs, matchSubject, agenda, subjOf, exams, free, suggest, BADGES, facts };
+  return { MIN, H, pad, key, day, add, diff, dow, monday, hm, mins, norm, split, perDay, sum, bySubject, goalOn, streak, parseIcs, matchSubject, agenda, subjOf, exams, free, suggest, studyDays, spread, reviews, lines, respread, progress, BADGES, facts };
 })();
 if (typeof module !== 'undefined') module.exports = L;

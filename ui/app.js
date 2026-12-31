@@ -4,22 +4,22 @@ const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const { MIN, H, hm, key, add, pad } = L, today = () => key(Date.now());
 const DN = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], DL = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'], WK = [1, 2, 3, 4, 5, 6, 0];
-const COL = ['#5b7fd6', '#4f9d8a', '#c08a4a', '#8a72c4', '#b8657a', '#5a9bb8', '#7f9455', '#7d8492'];
-const OLD = ['#ff8468', '#f7c443', '#4fc4b4', '#6ba6f0', '#a68df0', '#f07fb2', '#8cc75f', '#d09a66']; // cores da 1.ª versão
+const COL = ['#b5654a', '#7d8d60', '#c79545', '#6d8896', '#96708c', '#c98d84', '#7b5842', '#5a8278'];
+const OLD = ['#ff8468', '#f7c443', '#4fc4b4', '#6ba6f0', '#a68df0', '#f07fb2', '#8cc75f', '#d09a66', '#5b7fd6', '#4f9d8a', '#c08a4a', '#8a72c4', '#b8657a', '#5a9bb8', '#7f9455', '#7d8492']; // cores de versões anteriores, 8 por versão
 const dfmt = (k, o = { day: 'numeric', month: 'short' }) => L.day(k).toLocaleDateString('pt-PT', o), cap = s => s[0].toUpperCase() + s.slice(1);
 const I = Object.fromEntries(Object.entries({
   play: 'M8 5v14l11-7z', pause: 'M7 5h4v14H7zM13 5h4v14h-4z', check: 'M9.5 17.6 4 12.1l1.8-1.8 3.7 3.7 8.7-8.7L20 7.100z', x: 'M6.4 5 12 10.6 17.6 5 19 6.400 13.400 12l5.600 5.600-1.400 1.400-5.600-5.600L6.400 19 5 17.600 10.600 12 5 6.400z',
   edit: 'M4 20v-4L15.500 4.500l4 4L8 20z', plus: 'M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z', left: 'M15 5l1.500 1.500L11 12l5.500 5.500L15 19l-7-7z', right: 'M9 5 7.500 6.500 13 12l-5.500 5.500L9 19l7-7z',
-  hoje: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1 4v4.600l3.300 2-1 1.700L11 12.700V7z', sub: 'M4 4h4v16H4zM10 7h4v13h-4zM16 4h4v16h-4z', cal: 'M7 2h2v3h6V2h2v3h4v16H3V5h4zM5 10v9h14v-9z', stats: 'M4 12h4v8H4zM10 4h4v16h-4zM16 9h4v11h-4z', prize: 'M6 3h12v2h3v4a4 4 0 0 1-4 4 5 5 0 0 1-4 3v2h4v3H7v-3h4v-2a5 5 0 0 1-4-3 4 4 0 0 1-4-4V5h3zM5 7v2c0 1 .5 1.600 1 1.900V7zm14 0h-1v3.900c.5-.3 1-.9 1-1.900z',
+  plan: 'M4 4h6v6H4zm2 2v2h2V6zM12 6h8v2h-8zM4 14h6v6H4zm2 2v2h2v-2zM12 16h8v2h-8z', hoje: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1 4v4.600l3.300 2-1 1.700L11 12.700V7z', sub: 'M4 4h4v16H4zM10 7h4v13h-4zM16 4h4v16h-4z', cal: 'M7 2h2v3h6V2h2v3h4v16H3V5h4zM5 10v9h14v-9z', stats: 'M4 12h4v8H4zM10 4h4v16h-4zM16 9h4v11h-4z', prize: 'M6 3h12v2h3v4a4 4 0 0 1-4 4 5 5 0 0 1-4 3v2h4v3H7v-3h4v-2a5 5 0 0 1-4-3 4 4 0 0 1-4-4V5h3zM5 7v2c0 1 .5 1.600 1 1.900V7zm14 0h-1v3.900c.5-.3 1-.9 1-1.900z',
   set: 'M4 6h8V4h3v2h5v2h-5v2h-3V8H4zM4 15h3v-2h3v2h10v2H10v2H7v-2H4z', mini: 'M3 4h18v16H3zm2 2v12h14V6zm6 6h6v4h-6z',
 }).map(([k, p]) => [k, `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`]));
 
 /* ---------- estado ---------- */
-const fresh = () => ({ v: 1, subjects: [], sessions: [], tasks: [], exams: [], classes: [], events: [], links: {}, hidden: [], cals: [], rewards: [], redeemed: [], badges: {}, goals: [{ from: '2000-01-01', min: 120, rest: [] }],
+const fresh = () => ({ v: 1, subjects: [], sessions: [], tasks: [], plans: [], exams: [], classes: [], events: [], links: {}, hidden: [], cals: [], rewards: [], redeemed: [], badges: {}, goals: [{ from: '2000-01-01', min: 120, rest: [] }],
   set: { study: 25, brk: 5, long: 15, every: 4, autoBreak: true, autoStudy: false, sound: true, remind: true, at: '18:30', nag: true, theme: 'auto' }, timer: null, sent: {}, ready: false });
-let st = fresh(), view = 'hoje', per = 'mes', ref = today(), wkRef = today(), saving = null, dirty = false;
+let st = fresh(), view = 'hoje', per = 'mes', ref = today(), wkRef = today(), plRef = today(), saving = null, dirty = false;
 const newTimer = (o = {}) => ({ phase: 'study', free: false, plan: st.set.study * MIN, base: 0, segs: [], on: null, s: null, task: null, n: 0, ...o });
-const S = id => st.subjects.find(s => s.id === id), sName = id => S(id)?.name || 'Sem disciplina', sCol = id => S(id)?.color || '#a1a1aa';
+const S = id => st.subjects.find(s => s.id === id), sName = id => S(id)?.name || 'Sem disciplina', sCol = id => S(id)?.color || '#b7a591';
 const goal = () => L.goalOn(st.goals, today());
 
 function save() {
@@ -77,7 +77,7 @@ function earned(was) {
 function badges(quiet) { const f = L.facts(st, today()); for (const b of L.BADGES) if (!st.badges[b.id] && b.ok(f)) { st.badges[b.id] = today(); if (!quiet) toast(`Nova medalha: ${b.name}`, 'Ver', () => go('premios')); } }
 let ac; function chime(up) { try { ac ||= new AudioContext(); ac.resume(); (up ? [523, 659, 784] : [784, 587]).forEach((f, i) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .19; o.frequency.value = f; o.type = 'triangle'; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.25, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .9); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 1); }); } catch {} }
 function sync() { // mini relógio
-  const t = st.timer; TA?.event.emitTo('mini', 'mini-state', { on: t.on, elapsed: spent(t, t.on || 0), plan: t.free ? 0 : t.plan, label: t.phase === 'study' ? (t.on || live(t) ? sName(t.s) : 'Pronto: ' + sName(t.s)) + (live(t) && !t.on ? ' (pausa)' : '') : 'Intervalo', color: t.phase === 'study' ? sCol(t.s) : '#a1a1aa', theme: st.set.theme }).catch(() => {});
+  const t = st.timer; TA?.event.emitTo('mini', 'mini-state', { on: t.on, elapsed: spent(t, t.on || 0), plan: t.free ? 0 : t.plan, label: t.phase === 'study' ? (t.on || live(t) ? sName(t.s) : 'Pronto: ' + sName(t.s)) + (live(t) && !t.on ? ' (pausa)' : '') : 'Intervalo', color: t.phase === 'study' ? sCol(t.s) : '#b7a591', theme: st.set.theme }).catch(() => {});
 }
 const clock = () => { const t = st.timer, e = spent(t), s = t.free ? Math.floor(e / 1000) : Math.ceil(Math.max(0, t.plan - e) / 1000); return s >= 3600 && t.free ? `${Math.floor(s / 3600)}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}` : `${pad(Math.floor(s / 60))}:${pad(s % 60)}`; };
 let trayTxt = '', shown = today();
@@ -110,6 +110,7 @@ function remind() {
 const taskLi = (t, sub = true) => `<li><button class="tick" role="checkbox" aria-checked="${!!t.done}" data-a="tdone" data-id="${t.id}" aria-label="${esc(t.text)}">${I.check}</button><div class="${t.done ? 'done' : ''}">${esc(t.text)}<small>${[sub && t.s ? esc(sName(t.s)) : '', t.due && !t.done ? `<span class="${t.due < today() ? 'red' : ''}">${t.due === today() ? 'para hoje' : 'até ' + dfmt(t.due)}</span>` : ''].filter(Boolean).join(', ')}</small></div><button class="ic" data-a="task" data-id="${t.id}" aria-label="Editar tarefa">${I.edit}</button></li>`;
 const inDays = n => n === 0 ? 'hoje' : n === 1 ? 'amanhã' : n < 0 ? 'já foi' : `${n} dias`;
 const examLi = (e, slim) => `<li><i class="dot" style="--c:${sCol(e.s)}"></i><div><b>${esc(e.title)}</b><small>${esc(sName(e.s))}, ${dfmt(e.date, { weekday: 'short', day: 'numeric', month: 'short' })}${e.time ? ' às ' + esc(e.time) : ''}</small></div><span class="${e.in >= 0 && e.in <= 3 ? 'red' : 'soft'}">${inDays(e.in)}</span>${slim === true ? '' : `<button class="ic" data-a="exam" data-id="${esc(e.id)}" aria-label="Editar avaliação">${I.edit}</button>`}</li>`;
+const nowTask = t => !t.plan || t.due <= today(); // os tópicos do plano só aparecem nas listas quando chega o dia
 const btn = (a, t, c = '', id = '') => `<button class="btn ${c}" data-a="${a}" data-id="${esc(id)}">${t}</button>`;
 
 /* ---------- vistas ---------- */
@@ -117,7 +118,7 @@ const V = {
   hoje() {
     const t = st.timer, k = today(), lv = live(t), study = t.phase === 'study', q = L.streak(st.sessions, st.goals, k), wk = L.monday(k), tk = st.tasks.find(x => x.id === t.task);
     const d = new Date(), now = d.getHours() * 60 + d.getMinutes(), ag = L.agenda(st, k), ex = L.exams(st, k).filter(e => e.in >= 0).slice(0, 3), sg = !lv && study ? L.suggest(st, k) : null;
-    const mine = st.tasks.filter(x => !x.done && (!t.s || x.s === t.s)).sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : 1), P = [[25, 5], [50, 10], [90, 20]], on = p => !t.free && p[0] === st.set.study && p[1] === st.set.brk, hhmm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+    const mine = st.tasks.filter(x => !x.done && nowTask(x) && (!t.s || x.s === t.s)).sort((a, b) => (a.due || '9') < (b.due || '9') ? -1 : 1), P = [[25, 5], [50, 10], [90, 20]], on = p => !t.free && p[0] === st.set.study && p[1] === st.set.brk, hhmm = m => pad(Math.floor(m / 60)) + ':' + pad(m % 60);
     return `<div class="today"><div class="timer">
       <label class="pick"><i class="dot" style="--c:${sCol(t.s)}"></i><select id="subj" aria-label="Disciplina"><option value="">Sem disciplina</option>${st.subjects.map(s => `<option value="${s.id}" ${s.id === t.s ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}<option value="+">Nova disciplina…</option></select></label>
       <div class="ring ${t.on ? '' : 'off'}"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="97"/><circle id="track" cx="100" cy="100" r="97" pathLength="100" stroke-dasharray="0 200"/></svg><div><span>${!study ? (t.phase === 'long' ? 'Pausa longa' : 'Pausa') : lv && !t.on ? 'Em pausa' : 'Estudo'}</span><div class="clock" id="clock">${clock()}</div><span>${t.free ? 'Cronómetro livre' : study ? `Sessão ${t.n % st.set.every + 1} de ${st.set.every}` : '&nbsp;'}</span></div></div>
@@ -130,10 +131,20 @@ const V = {
       <section><div class="head"><h2>Tarefas</h2><button class="ic" data-a="task" aria-label="Nova tarefa">${I.plus}</button></div>${mine.length ? `<ul>${mine.slice(0, 5).map(x => taskLi(x, !t.s)).join('')}</ul>${mine.length > 5 ? `<p class="soft">e mais ${mine.length - 5}</p>` : ''}` : '<p class="soft">Nada por fazer.</p>'}</section>
       <section><div class="head"><h2>A seguir</h2><button class="ic" data-a="go" data-id="calendario" aria-label="Abrir calendário">${I.right}</button></div>${ag.some(c => c.b > now) || ex.length ? `<ul>${ag.filter(c => c.b > now).map(c => `<li><span class="when">${hhmm(c.a)}</span><div>${esc(c.title || sName(c.s))}<small>${c.room ? esc(c.room) + ', ' : ''}até às ${hhmm(c.b)}</small></div></li>`).join('')}${ex.map(e => examLi(e, true)).join('')}</ul>` : '<p class="soft">Sem aulas nem avaliações marcadas.</p>'}</section></aside></div>`;
   },
+  plano() {
+    const k = today(), w0 = L.monday(plRef), days = WK.map((_, i) => add(w0, i)), ex = L.exams(st, k), pg = st.plans.map(p => [p, L.progress(st, p, k)]), late = pg.reduce((a, [, g]) => a + g.late, 0);
+    const li = t => `<li><button class="tick" role="checkbox" aria-checked="${!!t.done}" data-a="tdone" data-id="${t.id}" aria-label="${esc(t.text)}">${I.check}</button><div class="${t.done ? 'done' : ''}">${esc(t.text)}<small><i class="dot" style="--c:${sCol(t.s)}"></i> ${esc(sName(t.s))}</small></div><button class="ic" data-a="task" data-id="${t.id}" aria-label="Editar tarefa">${I.edit}</button></li>`;
+    return `<div class="pg"><div class="head"><h1>Plano de estudo</h1>${btn('plan', I.plus + 'Novo plano', 'go')}</div>
+    ${pg.length ? `<ul class="plans">${pg.map(([p, g]) => `<li><i class="dot" style="--c:${sCol(p.s)}"></i><div><b>${esc(p.name || sName(p.s))}</b><small>${p.name ? esc(sName(p.s)) + ', ' : ''}até ${dfmt(p.to)}</small></div><div class="goal" role="img" aria-label="${g.done} de ${g.n}"><i style="--c:${sCol(p.s)};width:${g.n ? g.done / g.n * 100 : 0}%"></i></div><span>${g.done} de ${g.n}<small class="${g.late ? 'red' : ''}">${g.n && g.done === g.n && !g.late ? 'completo' : g.late ? `${g.late} em atraso` : 'em dia'}</small></span><button class="ic" data-a="plan" data-id="${p.id}" aria-label="Editar plano">${I.edit}</button></li>`).join('')}</ul>` : '<p class="soft">Cola a lista da matéria, escolhe até quando queres acabar, e o Timer divide tudo pelos dias. Depois é só ires pondo os vistos.</p>'}
+    ${late ? `<div class="late"><p><b>${late === 1 ? 'Ficou 1 coisa' : `Ficaram ${late} coisas`} para trás.</b> Acontece. O Timer volta a dividir o que falta pelos dias que tens.</p>${btn('respread', 'Reorganizar')}</div>` : ''}
+    <section><div class="head"><h2>${dfmt(w0)} a ${dfmt(add(w0, 6))}</h2><button class="ic" data-a="pwk" data-id="-7" aria-label="Semana anterior">${I.left}</button>${btn('pwk', 'Hoje', '', '0')}<button class="ic" data-a="pwk" data-id="7" aria-label="Semana seguinte">${I.right}</button></div>
+    <div class="days">${days.map(d => { const ts = st.tasks.filter(t => t.due === d).sort((a, b) => !!a.done - !!b.done), n = ts.filter(t => t.done).length, es = ex.filter(e => e.date === d);
+      return `<article class="sub ${d === k ? 'now' : ''}"><header><h2>${DL[L.dow(d)]} ${L.day(d).getDate()}</h2>${ts.length ? `<span class="soft">${n} de ${ts.length}</span>` : ''}<button class="ic" data-a="dtask" data-id="${d}" aria-label="Juntar a ${dfmt(d)}">${I.plus}</button></header>${es.map(e => `<p><i class="dot" style="--c:${sCol(e.s)}"></i> <b>${esc(e.title)}</b> <span class="soft">${esc(sName(e.s))}${e.time ? ' às ' + esc(e.time) : ''}</span></p>`).join('')}${ts.length ? `<ul>${ts.map(li).join('')}</ul>` : es.length ? '' : `<p class="soft">${L.goalOn(st.goals, d).rest.includes(L.dow(d)) ? 'Descanso.' : 'Nada marcado.'}</p>`}</article>`; }).join('')}</div></section></div>`;
+  },
   disciplinas() {
     const k = today(), m0 = k.slice(0, 8) + '01', w0 = L.monday(k), ex = L.exams(st, k);
-    return `<div class="pg"><div class="head"><h1>Disciplinas</h1>${btn('newsub', I.plus + 'Nova disciplina', 'go')}</div>${st.subjects.length ? `<div class="subs">${st.subjects.map(s => { const w = L.sum(st.sessions, w0, k, s.id), e = ex.find(x => x.s === s.id && x.in >= 0), ts = st.tasks.filter(t => t.s === s.id).sort((a, b) => !!a.done - !!b.done || ((a.due || '9') < (b.due || '9') ? -1 : 1));
-      return `<article class="sub" style="--c:${s.color}"><header><i class="dot"></i><h2>${esc(s.name)}</h2><button class="ic" data-a="begin" data-id="${s.id}" aria-label="Estudar agora" title="Estudar agora">${I.play}</button><button class="ic" data-a="editsub" data-id="${s.id}" aria-label="Editar disciplina">${I.edit}</button></header><div><div class="trio">${[['Semana', w], ['Mês', L.sum(st.sessions, m0, k, s.id)], ['Total', L.sum(st.sessions, '0', '9', s.id)]].map(([a, b]) => `<div><b>${hm(b)}</b><span>${a}</span></div>`).join('')}</div>${s.week ? `<div><div class="goal"><i style="width:${Math.min(100, w / H / s.week * 100)}%"></i></div><small class="soft">Objetivo: ${s.week} h por semana</small></div>` : ''}${e ? `<p><b>${esc(e.title)}</b> <span class="${e.in <= 3 ? 'red' : 'soft'}">${inDays(e.in)}</span></p>` : ''}
+    return `<div class="pg"><div class="head"><h1>Disciplinas</h1>${btn('newsub', I.plus + 'Nova disciplina', 'go')}</div>${st.subjects.length ? `<div class="subs">${st.subjects.map(s => { const w = L.sum(st.sessions, w0, k, s.id), e = ex.find(x => x.s === s.id && x.in >= 0), pr = st.plans.filter(p => p.s === s.id).map(p => L.progress(st, p, k)).reduce((a, g) => [a[0] + g.done, a[1] + g.n], [0, 0]), ts = st.tasks.filter(t => t.s === s.id && nowTask(t) && !(t.plan && t.done)).sort((a, b) => !!a.done - !!b.done || ((a.due || '9') < (b.due || '9') ? -1 : 1));
+      return `<article class="sub" style="--c:${s.color}"><header><i class="dot"></i><h2>${esc(s.name)}</h2><button class="ic" data-a="begin" data-id="${s.id}" aria-label="Estudar agora" title="Estudar agora">${I.play}</button><button class="ic" data-a="editsub" data-id="${s.id}" aria-label="Editar disciplina">${I.edit}</button></header><div><div class="trio">${[['Semana', w], ['Mês', L.sum(st.sessions, m0, k, s.id)], ['Total', L.sum(st.sessions, '0', '9', s.id)]].map(([a, b]) => `<div><b>${hm(b)}</b><span>${a}</span></div>`).join('')}</div>${s.week ? `<div><div class="goal"><i style="width:${Math.min(100, w / H / s.week * 100)}%"></i></div><small class="soft">Objetivo: ${s.week} h por semana</small></div>` : ''}${e ? `<p><b>${esc(e.title)}</b> <span class="${e.in <= 3 ? 'red' : 'soft'}">${inDays(e.in)}</span></p>` : ''}${pr[1] ? `<div><div class="goal"><i style="width:${pr[0] / pr[1] * 100}%"></i></div><small class="soft">Plano: ${pr[0]} de ${pr[1]} tópicos</small></div>` : ''}
       <ul>${ts.slice(0, 8).map(t => taskLi(t, false)).join('')}</ul><form class="addrow" data-f="qtask" data-id="${s.id}"><input id="qt-${s.id}" name="text" placeholder="O que tens para fazer?" aria-label="Nova tarefa de ${esc(s.name)}" maxlength="200" autocomplete="off"><button class="btn" aria-label="Juntar tarefa">${I.plus}</button></form></div></article>`; }).join('')}</div>` : '<p class="soft">Cria a primeira disciplina para separares as horas e as tarefas de cada uma.</p>'}</div>`;
   },
   calendario() {
@@ -176,11 +187,11 @@ const V = {
     <section><h2>Tempos</h2><div class="nums">${num('study', 'Estudo (min)', 1, 240)}${num('brk', 'Pausa (min)', 1, 60)}${num('long', 'Pausa longa (min)', 1, 120)}${num('every', 'Pausa longa a cada', 2, 12)}</div>${chk('autoBreak', 'Começar a pausa sozinha')}${chk('autoStudy', 'Voltar ao estudo sozinho')}${chk('sound', 'Som no fim de cada contagem')}</section>
     <section><h2>Objetivo diário</h2><label>Horas por dia<input type="number" id="s-goal" data-s="goal" min="0.25" max="16" step="0.25" value="${g.min / 60}"></label><div><b>Dias de descanso</b><p class="soft">Não quebram a sequência.</p></div><div class="dow">${WK.map(w => `<button data-a="rest" data-id="${w}" aria-pressed="${g.rest.includes(w)}">${DN[w]}</button>`).join('')}</div></section>
     <section><h2>Lembretes</h2>${chk('remind', 'Lembrar-me de estudar')}<label>A partir das<input type="time" id="s-at" data-s="at" value="${s.at}"></label>${chk('nag', 'Insistir mais tarde se ainda faltar')}<p class="soft">Nunca durante as aulas nem enquanto estás a estudar.</p></section>
-    <section><h2>Programa</h2><label>Aspeto<select id="s-theme" data-s="theme">${[['auto', 'Igual ao Windows'], ['light', 'Claro'], ['dark', 'Escuro']].map(([a, b]) => `<option value="${a}" ${s.theme === a ? 'selected' : ''}>${b}</option>`).join('')}</select></label>${TA ? `<label class="chk"><input type="checkbox" id="s-boot" data-s="boot" ${boot ? 'checked' : ''}>Abrir com o Windows, na bandeja</label>` : ''}<div class="row">${btn('backup', 'Guardar cópia')}${btn('csv', 'Exportar para Excel')}${btn('restore', 'Repor cópia')}</div><p class="soft">Os teus dados ficam só neste computador.</p><div>${btn('reset', 'Apagar tudo e começar de novo', 'bad')}</div><input type="file" id="rfile" accept=".json" hidden></section></div></div>`;
+    <section><h2>Programa</h2><label>Aspeto<select id="s-theme" data-s="theme">${[['auto', 'Igual ao Windows'], ['light', 'Bege (claro)'], ['dark', 'Castanho (escuro)']].map(([a, b]) => `<option value="${a}" ${s.theme === a ? 'selected' : ''}>${b}</option>`).join('')}</select></label>${TA ? `<label class="chk"><input type="checkbox" id="s-boot" data-s="boot" ${boot ? 'checked' : ''}>Abrir com o Windows, na bandeja</label>` : ''}<div class="row">${btn('backup', 'Guardar cópia')}${btn('csv', 'Exportar para Excel')}${btn('restore', 'Repor cópia')}</div><p class="soft">Os teus dados ficam só neste computador.</p><div>${btn('reset', 'Apagar tudo e começar de novo', 'bad')}</div><input type="file" id="rfile" accept=".json" hidden></section></div></div>`;
   },
 };
 let boot = false;
-const NAV = [['hoje', 'Hoje', 'hoje'], ['disciplinas', 'Disciplinas', 'sub'], ['calendario', 'Calendário', 'cal'], ['estatisticas', 'Estatísticas', 'stats'], ['premios', 'Prémios', 'prize']];
+const NAV = [['hoje', 'Hoje', 'hoje'], ['plano', 'Plano', 'plan'], ['disciplinas', 'Disciplinas', 'sub'], ['calendario', 'Calendário', 'cal'], ['estatisticas', 'Estatísticas', 'stats'], ['premios', 'Prémios', 'prize']];
 function render() {
   const f = document.activeElement?.id, y = $('view').scrollTop, keep = {}; for (const i of document.querySelectorAll('#view [data-f] input')) keep[i.id] = i.value;
   const nb = ([v, l, i]) => `<button data-a="go" data-id="${v}" ${view === v ? 'aria-current="page"' : ''} title="${l}">${I[i]}<span>${l}</span></button>`;
@@ -193,11 +204,16 @@ function go(v) { view = v; render(); $('view').scrollTop = 0; }
 
 /* ---------- diálogos e avisos ---------- */
 function toast(t, act, fn) { const d = document.createElement('div'); d.className = 'toast'; d.append(t); if (act) { const b = document.createElement('button'); b.textContent = act; b.onclick = () => { d.remove(); fn(); }; d.append(b); } $('toasts').append(d); setTimeout(() => d.remove(), act ? 8000 : 5000); }
-let onOk, onDel, dcol;
+let onOk, onDel, dcol, pdays, pcur;
 function dlg(title, body, ok, del, okTxt = 'Guardar') { onOk = ok; onDel = del; $('dlg').innerHTML = `<form class="form" method="dialog" data-f="dlg"><h2>${title}</h2>${body}<div class="foot">${del ? btn('ddel', 'Apagar', 'bad txt').replace('<button', '<button type="button"') : ''}${btn('dclose', 'Cancelar', 'txt').replace('<button', '<button type="button"')}<button class="btn go">${okTxt}</button></div></form>`; if (!$('dlg').open) $('dlg').showModal(); }
 const fld = (n, l, type, v = '', x = '') => `<label>${l}<input id="d-${n}" name="${n}" type="${type}" value="${esc(v)}" ${x}></label>`;
 const subSel = (v, l = 'Disciplina') => `<label>${l}<select id="d-s" name="s"><option value="">Sem disciplina</option>${st.subjects.map(s => `<option value="${s.id}" ${s.id === v ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>`;
-const undo = (msg, snap) => toast(msg, 'Anular', () => { Object.assign(st, snap); commit(); });
+const planEnd = s => { const e = L.exams(st, today()).find(e => e.s === s && e.in > 0); return e ? add(e.date, -1) : add(today(), 13); }; // véspera da próxima avaliação, ou duas semanas
+function planHint() {
+  const h = $('plhint'); if (!h) return; const k = today(), n = L.lines($('d-topics').value).length + (pcur ? st.tasks.filter(t => t.plan === pcur.id && !t.rev && !t.done).length : 0), a = $('d-from').value, b = $('d-to').value, d = a && b ? L.studyDays(a > k ? a : k, b, pdays).length : 0;
+  const lo = Math.floor(n / d), hi = Math.ceil(n / d); h.textContent = !d ? 'Não há dias de estudo entre essas datas.' : !n ? `${d} ${d === 1 ? 'dia' : 'dias'} de estudo.` : `${n} ${n === 1 ? 'tópico' : 'tópicos'} em ${d} ${d === 1 ? 'dia' : 'dias'}: ${n <= d ? 'no máximo 1' : lo === hi ? lo : `${lo} a ${hi}`} por dia.`;
+}
+const undo = (msg, snap) => { for (const x of document.querySelectorAll('.toast button')) if (x.textContent === 'Anular') x.parentNode.remove(); toast(msg, 'Anular', () => { Object.assign(st, snap); commit(); }); }; // só o último se pode anular
 const drop = (list, id, msg) => { const old = st[list]; st[list] = old.filter(x => x.id !== id); undo(msg, { [list]: old }); commit(); };
 const put = (list, id, o) => { const x = st[list].find(x => x.id === id); x ? Object.assign(x, o) : st[list].push({ id: uid(), ...o }); commit(); };
 
@@ -221,8 +237,43 @@ const A = {
     f => { const nid = id || uid(), o = { name: f.name.trim(), color: dcol, week: +f.week || 0 }; if (!o.name) return; if (id) Object.assign(s, o); else { st.subjects.push({ id: nid, ...o }); if (!live() && !st.timer.s) st.timer.s = nid; } sync(); commit(); },
     id && (() => { const old = st.subjects, was = st.timer.s; st.subjects = old.filter(x => x.id !== id); if (was === id) st.timer.s = null; undo(`${s.name} apagada. As horas ficam em «Sem disciplina».`, { subjects: old }); sync(); commit(); })); },
   col(id, b) { dcol = id; for (const x of b.parentNode.children) x.setAttribute('aria-pressed', x === b); },
-  tdone(id) { const t = st.tasks.find(t => t.id === id); t.done = t.done ? null : today(); if (t.done && st.timer.task === id) st.timer.task = null; badges(); commit(); },
-  task(id) { const t = st.tasks.find(t => t.id === id); dlg(t ? 'Editar tarefa' : 'Nova tarefa', `${fld('text', 'O que tens para fazer?', 'text', t?.text, 'required maxlength="200" autocomplete="off"')}<div class="pair">${subSel(t ? t.s : st.timer.s)}${fld('due', 'Até (opcional)', 'date', t?.due)}</div>${t && !t.done ? '<label class="chk"><input type="checkbox" name="now" id="d-now">Trabalhar nisto agora</label>' : ''}`, f => { put('tasks', id, { text: f.text.trim(), s: f.s || null, due: f.due }); if (f.now) { if (st.timer.s !== t.s) setSubject(t.s); st.timer.task = id; go('hoje'); save(); } }, t && (() => drop('tasks', id, 'Tarefa apagada.'))); },
+  tdone(id) {
+    const t = st.tasks.find(t => t.id === id), k = today(), p = st.plans.find(p => p.id === t.plan); t.done = t.done ? null : k; if (t.done && st.timer.task === id) st.timer.task = null;
+    if (p?.rev && !t.rev) {
+      if (!t.done) st.tasks = st.tasks.filter(x => x.of !== id || x.done);
+      else if (!st.tasks.some(x => x.of === id)) L.reviews(k, p).forEach((due, i) => st.tasks.push({ id: uid() + i, s: t.s, text: 'Rever: ' + t.text, due, plan: p.id, rev: i + 1, of: id }));
+    }
+    if (t.done && p) {
+      const g = L.progress(st, p, k), day = st.tasks.filter(x => x.plan && x.due === k);
+      if (!t.rev && g.done === g.n) toast(`Plano completo: ${p.name || sName(p.s)}. Bom trabalho.`);
+      else if (t.due === k && day.every(x => x.done)) toast('Plano de hoje feito.');
+    }
+    badges(); commit();
+  },
+  pwk(n) { plRef = +n ? add(plRef, +n) : today(); render(); },
+  dtask: d => A.task(null, null, d),
+  pday(w, b) { w = +w; pdays = pdays.includes(w) ? pdays.filter(x => x !== w) : [...pdays, w]; b.setAttribute('aria-pressed', pdays.includes(w)); planHint(); },
+  plan(id) {
+    const p = pcur = st.plans.find(p => p.id === id), k = today(), rest = goal().rest; pdays = p ? [...p.days] : WK.filter(w => !rest.includes(w)); if (!pdays.length) pdays = [...WK];
+    const s0 = st.timer.s || L.exams(st, k).find(e => e.in > 0 && e.s)?.s || st.subjects[0]?.id;
+    dlg(p ? 'Editar plano' : 'Novo plano', `${subSel(p ? p.s : s0)}${fld('name', 'Nome (opcional)', 'text', p?.name, 'maxlength="60" placeholder="Preparar o 1.º teste" autocomplete="off"')}<label>${p ? 'Juntar mais tópicos, um por linha (opcional)' : 'O que tens para estudar, um por linha'}<textarea id="d-topics" name="topics" rows="${p ? 3 : 6}" ${p ? '' : 'required'} placeholder="Capítulo 1: Coração\nCapítulo 2: Vasos\nFicha 3"></textarea></label>
+      <div class="pair">${fld('from', 'Começar', 'date', p ? p.from : k, 'required')}${fld('to', 'Acabar', 'date', p ? p.to : planEnd(s0), 'required')}</div><div><b>Dias de estudo</b><div class="dow" style="margin-top:8px">${WK.map(w => `<button type="button" data-a="pday" data-id="${w}" aria-pressed="${pdays.includes(w)}">${DN[w]}</button>`).join('')}</div></div>
+      <label class="chk"><input type="checkbox" name="rev" id="d-rev" ${!p || p.rev ? 'checked' : ''}>Marcar revisões 1, 7 e 30 dias depois de cada tópico</label><p class="soft" id="plhint" aria-live="polite"></p>`,
+      f => {
+        const o = { id: p?.id || uid(), s: f.s || null, name: f.name.trim(), from: f.from, to: f.to, days: pdays, rev: !!f.rev }, add = L.lines(f.topics).map((text, i) => ({ id: uid() + i, s: o.s, text, due: '', plan: o.id }));
+        if (!p && !add.length) { toast('Escreve pelo menos um tópico.'); return false; }
+        const old = st.tasks.map(t => t.plan === o.id ? { ...t, s: o.s } : t), same = p && !add.length && p.from === o.from && p.to === o.to && [...p.days].sort().join() === [...o.days].sort().join();
+        const ts = same ? old : L.respread([...old, ...add], o, today()); if (!ts) { toast('Não há dias de estudo entre essas datas.'); return false; }
+        st.tasks = ts; st.plans = p ? st.plans.map(x => x.id === o.id ? o : x) : [...st.plans, o]; if (!p) plRef = o.from > today() ? o.from : today(); commit();
+      }, p && (() => { const snap = { plans: st.plans, tasks: st.tasks }; st.plans = st.plans.filter(x => x.id !== id); st.tasks = st.tasks.filter(t => t.plan !== id); undo('Plano apagado.', snap); commit(); }), p ? 'Guardar' : 'Criar plano'); planHint();
+  },
+  respread() {
+    const snap = { tasks: st.tasks }, k = today(), ended = [];
+    for (const p of st.plans) if (L.progress(st, p, k).late) { const ts = L.respread(st.tasks, p, k); ts ? st.tasks = ts : ended.push(p); }
+    if (st.tasks !== snap.tasks) undo('Plano reorganizado.', snap); commit();
+    if (ended.length) { A.plan(ended[0].id); toast('Este plano já acabou. Escolhe uma nova data para o que falta.'); }
+  },
+  task(id, _, day) { const t = st.tasks.find(t => t.id === id); dlg(t ? 'Editar tarefa' : 'Nova tarefa', `${fld('text', 'O que tens para fazer?', 'text', t?.text, 'required maxlength="200" autocomplete="off"')}<div class="pair">${subSel(t ? t.s : st.timer.s)}${fld('due', 'Até (opcional)', 'date', t ? t.due : day)}</div>${t && !t.done ? '<label class="chk"><input type="checkbox" name="now" id="d-now">Trabalhar nisto agora</label>' : ''}`, f => { put('tasks', id, { text: f.text.trim(), s: f.s || null, due: f.due }); if (f.now) { if (st.timer.s !== t.s) setSubject(t.s); st.timer.task = id; go('hoje'); save(); } }, t && (() => drop('tasks', id, 'Tarefa apagada.'))); },
   exam(id) { const e = L.exams(st, today()).find(e => e.id === id);
     if (e?.imported) return A.evt(id);
     dlg(e ? 'Editar avaliação' : 'Nova avaliação', `${fld('title', 'Nome', 'text', e?.title, 'required maxlength="100" placeholder="1.º teste" autocomplete="off"')}${subSel(e ? e.s : st.timer.s)}<div class="pair">${fld('date', 'Dia', 'date', e?.date, 'required')}${fld('time', 'Hora (opcional)', 'time', e?.time)}</div>`, f => put('exams', id, { title: f.title.trim(), s: f.s || null, date: f.date, time: f.time }), e && (() => drop('exams', id, 'Avaliação apagada.'))); },
@@ -240,16 +291,18 @@ const A = {
   backup: () => out(`timer-copia-${today()}.json`, JSON.stringify(st)),
   csv: () => out(`timer-sessoes-${today()}.csv`, '\ufeffDia;Início;Disciplina;Minutos\r\n' + st.sessions.map(s => [key(s.start), new Date(s.start).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }), '"' + sName(s.s).replace(/"/g, '""').replace(/^[=+\-@]/, "'$&") + '"', Math.round(s.ms / MIN)].join(';')).join('\r\n')),
   restore: () => $('rfile').click(),
-  reset() { dlg('Apagar tudo?', '<p>Apaga as disciplinas, as horas, as tarefas, o calendário e os prémios deste computador. Não dá para anular.</p><p class="soft">Se quiseres guardar alguma coisa, usa antes «Guardar cópia».</p>', () => { inv('disarm'); st = fresh(); st.timer = newTimer(); view = 'hoje'; ref = wkRef = today(); sync(); commit(); setTimeout(welcome); }, null, 'Apagar tudo'); }, dclose: () => $('dlg').close(), ddel() { $('dlg').close(); onDel(); },
+  reset() { dlg('Apagar tudo?', '<p>Apaga as disciplinas, as horas, os planos, as tarefas, o calendário e os prémios deste computador. Não dá para anular.</p><p class="soft">Se quiseres guardar alguma coisa, usa antes «Guardar cópia».</p>', () => { inv('disarm'); st = fresh(); st.timer = newTimer(); view = 'hoje'; ref = wkRef = plRef = today(); sync(); commit(); setTimeout(welcome); }, null, 'Apagar tudo'); }, dclose: () => $('dlg').close(), ddel() { $('dlg').close(); onDel(); },
 };
 const out = async (n, c) => { try { toast(TA ? 'Guardado em ' + await inv('export_file', { name: n, contents: c }) : 'Só no programa.'); } catch (e) { toast('Não consegui guardar: ' + e); } };
 function setGoal(o) { const g = { ...goal(), ...o, from: today() }; st.goals = st.goals.filter(x => x.from !== g.from).concat(g); }
-function adopt(d) { if (!d || d.v !== 1 || !Array.isArray(d.sessions) || !Array.isArray(d.subjects) || !Array.isArray(d.goals) || !d.goals.length) throw 'Este ficheiro não é uma cópia do Timer.'; const f = fresh(); st = { ...f, ...d, set: { ...f.set, ...d.set } }; for (const x of st.subjects) { const i = OLD.indexOf(x.color); if (i >= 0) x.color = COL[i]; } const t = st.timer ||= newTimer(); if (t.on) { const e = Math.max(t.on, t.seen || t.on); if (e > t.on) t.segs.push([t.on, e]); t.on = null; } }
+function adopt(d) { if (!d || d.v !== 1 || !Array.isArray(d.sessions) || !Array.isArray(d.subjects) || !Array.isArray(d.goals) || !d.goals.length) throw 'Este ficheiro não é uma cópia do Timer.'; const f = fresh(); st = { ...f, ...d, set: { ...f.set, ...d.set } }; for (const x of st.subjects) { const i = OLD.indexOf(x.color); if (i >= 0) x.color = COL[i % 8]; } const t = st.timer ||= newTimer(); if (t.on) { const e = Math.max(t.on, t.seen || t.on); if (e > t.on) t.segs.push([t.on, e]); t.on = null; } }
 
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.id, b); });
 document.addEventListener('submit', e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)), t = e.target.dataset; if (t.f === 'dlg') { if (onOk(f) !== false) $('dlg').close(); } else if (t.f === 'qtask' && f.text.trim()) { e.target.reset(); put('tasks', null, { text: f.text.trim(), s: t.id, due: '' }); } });
+document.addEventListener('input', planHint);
 document.addEventListener('change', async e => {
   const i = e.target, n = i.dataset?.s;
+  if (i.id === 'd-s' && $('plhint') && !pcur) { $('d-to').value = planEnd(i.value); return planHint(); }
   if (i.id === 'subj') { if (i.value === '+') { render(); return A.newsub(); } if ((i.value || null) !== st.timer.s) setSubject(i.value || null); return; }
   if (i.id === 'rfile' && i.files[0]) { try { const d = JSON.parse(await i.files[0].text()), old = st; adopt(d); inv('disarm'); toast('Cópia reposta.', 'Anular', () => { st = old; commit(); }); commit(); } catch (x) { toast(typeof x === 'string' ? x : 'Este ficheiro não é uma cópia do Timer.'); } i.value = ''; return; }
   if (!n) return;
@@ -259,7 +312,7 @@ document.addEventListener('change', async e => {
   if (n === 'study' && !live() && st.timer.phase === 'study' && !st.timer.free) st.timer.plan = st.set.study * MIN; sync(); commit();
 });
 document.addEventListener('keydown', e => { if (e.code === 'Space' && view === 'hoje' && !$('dlg').open && !/INPUT|SELECT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); toggle(); } });
-if (TA) document.addEventListener('contextmenu', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
+if (TA) document.addEventListener('contextmenu', e => { if (!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
 
 function welcome() {
   dlg('Bem-vindo ao Timer', `<p class="soft">Podes mudar tudo mais tarde.</p>${fld('subs', 'As tuas disciplinas, separadas por vírgulas', 'text', '', 'placeholder="Física, Álgebra, Programação" autocomplete="off"')}${fld('h', 'Quantas horas queres estudar por dia?', 'number', 2, 'required min="0.25" max="16" step="0.25"')}`, f => {
