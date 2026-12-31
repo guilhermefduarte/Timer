@@ -21,7 +21,7 @@ Temporizador de estudo para Windows, ao estilo Pomodoro, com horas por disciplin
 
 ## Instalar
 
-Descarrega o [instalador](https://site-de-apresentacao-five.vercel.app/Timer-Setup-1.0.1.exe) e abre-o. Fica no menu Iniciar e desinstala-se nas Definições do Windows.
+Descarrega o [instalador](https://site-de-apresentacao-five.vercel.app/Timer-Setup-1.0.2.exe) e abre-o. Fica no menu Iniciar e desinstala-se nas Definições do Windows.
 
 O programa não está assinado, por isso o Windows pode avisar que não o conhece: escolhe "Mais informações" e depois "Executar mesmo assim". Precisa do WebView2, que já vem com o Windows 11; se faltar, o instalador trata disso.
 
