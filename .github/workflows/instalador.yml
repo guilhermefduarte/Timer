@@ -10,8 +10,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 10
     env:
-      URL: https://site-de-apresentacao-five.vercel.app/Timer-Setup-1.0.0.exe
-      SHA256: 2457a92ef740321a3ca0b387e381d091594c43bd53e459fb65089d6e0ebe6c3c
+      URL: https://site-de-apresentacao-five.vercel.app/Timer-Setup-1.0.1.exe
+      SHA256: f34eddc6eac9c4d8a33b100ed446c1944b868c0a07178a3814e413a674ee4747
     steps:
       - name: Descarregar
         shell: pwsh
@@ -29,12 +29,18 @@ jobs:
           $dir = $k.InstallLocation.Trim('"')
           Get-ChildItem $dir | Format-Table Name, Length
           Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'Timer*.lnk' | Format-Table FullName
+          # dados das versões de teste, para confirmar que passam para o Timer
+          New-Item -ItemType Directory "$env:APPDATA\pt.estante.estudo" -Force | Out-Null
+          '{"v":1,"subjects":[{"id":"q","name":"Química","color":"#4f9d8a","week":0}],"sessions":[],"goals":[{"from":"2000-01-01","min":180,"rest":[]}],"ready":true}' | Set-Content "$env:APPDATA\pt.estante.estudo\dados.json"
           $a = Start-Process (Join-Path $dir 'timer.exe') -PassThru
           Start-Sleep 12
           $a.Refresh()
           if ($a.HasExited) { throw "O programa fechou com o código $($a.ExitCode)" }
           "Aberto, janela: '$($a.MainWindowTitle)'"
           if ($a.MainWindowTitle -ne 'Timer') { throw 'A janela não apareceu' }
+          $d = Get-Content "$env:APPDATA\pt.timer.estudo\dados.json" -Raw | ConvertFrom-Json
+          if ($d.subjects[0].id -ne 'q') { throw 'Os dados antigos não passaram' }
+          'Dados antigos: passaram'
           Stop-Process $a; Start-Sleep 3
           Start-Process (Join-Path $dir 'uninstall.exe') '/S' -Wait
           Start-Sleep 8

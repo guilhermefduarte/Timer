@@ -21,10 +21,9 @@ Temporizador de estudo para Windows, ao estilo Pomodoro, com horas por disciplin
 
 ## Instalar
 
-1. Descarrega o [Timer-Windows.zip](https://site-de-apresentacao-five.vercel.app/Timer-Windows.zip).
-2. Extrai a pasta e abre o `Timer.exe`.
+Descarrega o [instalador](https://site-de-apresentacao-five.vercel.app/Timer-Setup-1.0.1.exe) e abre-o. Fica no menu Iniciar e desinstala-se nas Definições do Windows.
 
-O programa não está assinado, por isso o Windows pode avisar que não o conhece: escolhe "Mais informações" e depois "Executar mesmo assim". Precisa do WebView2, que já vem com o Windows 11.
+O programa não está assinado, por isso o Windows pode avisar que não o conhece: escolhe "Mais informações" e depois "Executar mesmo assim". Precisa do WebView2, que já vem com o Windows 11; se faltar, o instalador trata disso.
 
 Fechar a janela não fecha o programa. Para sair, clica com o botão direito no ícone junto ao relógio do Windows e escolhe "Sair".
 
@@ -42,4 +41,4 @@ npx tauri dev
 - `ui/app.js`: interface e temporizador
 - `src-tauri/src/main.rs`: contagem em segundo plano, bandeja, notificações e gravação
 
-Cada envio para `main` compila e testa no Windows. Publicar uma versão com a etiqueta `v*` junta-lhe o `Timer-Windows.zip`.
+Cada envio para `main` compila e testa no Windows. Publicar uma versão com a etiqueta `v*` junta-lhe o instalador.

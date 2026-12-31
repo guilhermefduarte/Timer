@@ -53,6 +53,11 @@ fn show_main(app: &AppHandle) {
 fn load_state(app: AppHandle) -> Result<Option<Value>, String> {
     let dir = data_dir(&app)?;
     let (main, bak) = (dir.join("dados.json"), dir.join("dados.bak.json"));
+    // As versões de teste chamavam-se Estante e guardavam noutra pasta: na primeira vez, traz os dados.
+    let old = dir.with_file_name("pt.estante.estudo").join("dados.json");
+    if !main.exists() && !bak.exists() && old.exists() {
+        fs::copy(&old, &main).map_err(|e| e.to_string())?;
+    }
     if !main.exists() && !bak.exists() {
         return Ok(None);
     }
