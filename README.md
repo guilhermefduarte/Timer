@@ -42,4 +42,4 @@ npx tauri dev
 - `ui/app.js`: interface e temporizador
 - `src-tauri/src/main.rs`: contagem em segundo plano, bandeja, notificações e gravação
 
-Uma etiqueta `v*` compila no Windows e publica uma nova versão.
+Cada envio para `main` compila e testa no Windows. Publicar uma versão com a etiqueta `v*` junta-lhe o `Timer-Windows.zip`.
