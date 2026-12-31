@@ -1,0 +1,42 @@
+name: Instalador do site
+on:
+  push:
+    paths: ['.github/workflows/instalador.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      URL: https://site-de-apresentacao-five.vercel.app/Timer-Setup-1.0.0.exe
+      SHA256: 2457a92ef740321a3ca0b387e381d091594c43bd53e459fb65089d6e0ebe6c3c
+    steps:
+      - name: Descarregar
+        shell: pwsh
+        run: |
+          Invoke-WebRequest $env:URL -OutFile setup.exe
+          $h = (Get-FileHash setup.exe).Hash
+          if ($h -ne $env:SHA256) { throw "Ficheiro diferente do esperado: $h" }
+      - name: Instalar, abrir e desinstalar
+        shell: pwsh
+        run: |
+          $p = Start-Process ./setup.exe '/S' -PassThru -Wait
+          if ($p.ExitCode) { throw "Instalador saiu com $($p.ExitCode)" }
+          $k = Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Timer
+          $k | Format-List DisplayName, DisplayVersion, InstallLocation
+          $dir = $k.InstallLocation.Trim('"')
+          Get-ChildItem $dir | Format-Table Name, Length
+          Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter 'Timer*.lnk' | Format-Table FullName
+          $a = Start-Process (Join-Path $dir 'timer.exe') -PassThru
+          Start-Sleep 12
+          $a.Refresh()
+          if ($a.HasExited) { throw "O programa fechou com o código $($a.ExitCode)" }
+          "Aberto, janela: '$($a.MainWindowTitle)'"
+          if ($a.MainWindowTitle -ne 'Timer') { throw 'A janela não apareceu' }
+          Stop-Process $a; Start-Sleep 3
+          Start-Process (Join-Path $dir 'uninstall.exe') '/S' -Wait
+          Start-Sleep 8
+          if (Test-Path (Join-Path $dir 'timer.exe')) { throw 'Não desinstalou' }
+          'Desinstalado'

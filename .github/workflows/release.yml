@@ -23,13 +23,16 @@ jobs:
           if ($p.HasExited) { throw "O programa fechou com o código $($p.ExitCode)" }
           "Aberto, janela: '$($p.MainWindowTitle)'"
           Stop-Process $p
-      - name: Juntar num zip
+      - name: Criar o instalador
+        run: |
+          npm ci
+          npx tauri build --bundles nsis
+      - name: Dar nome ao instalador
         shell: pwsh
         run: |
-          New-Item -ItemType Directory Timer | Out-Null
-          Copy-Item src-tauri/target/release/timer.exe Timer/Timer.exe
-          Compress-Archive Timer Timer-Windows.zip
-          Get-Item Timer/Timer.exe, Timer-Windows.zip | Format-Table Name, Length
+          $v = (Get-Content package.json | ConvertFrom-Json).version
+          Copy-Item src-tauri/target/release/bundle/nsis/*-setup.exe "Timer-Setup-$v.exe"
+          Get-Item Timer-Setup-*.exe | Format-Table Name, Length
       - name: Publicar
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
@@ -38,7 +41,7 @@ jobs:
         run: |
           gh release view $env:GITHUB_REF_NAME *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $env:GITHUB_REF_NAME --title "Timer $env:GITHUB_REF_NAME" --notes "Descarrega o Timer-Windows.zip, extrai a pasta e abre o Timer.exe."
+            gh release create $env:GITHUB_REF_NAME --title "Timer $env:GITHUB_REF_NAME" --notes "Descarrega o instalador e abre-o."
           }
-          gh release upload $env:GITHUB_REF_NAME Timer-Windows.zip --clobber
+          gh release upload $env:GITHUB_REF_NAME (Get-Item Timer-Setup-*.exe).FullName --clobber
           exit $LASTEXITCODE
